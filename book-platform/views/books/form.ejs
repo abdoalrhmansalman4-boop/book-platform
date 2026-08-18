@@ -1,0 +1,69 @@
+<%- include('../partials/header') %>
+<div class="container section" style="max-width:720px;">
+  <h1><%= title %></h1>
+
+  <% if (errors && errors.length) { %>
+    <div class="alert alert-error"><% errors.forEach(function(e){ %><div><%= e %></div><% }); %></div>
+  <% } %>
+
+  <div class="form-card">
+    <form action="<%= book.id ? '/books/' + book.id : '/books' %>" method="POST" enctype="multipart/form-data">
+      <div class="field">
+        <label><%= t('books.title_singular') %></label>
+        <input type="text" name="title" value="<%= book.title || '' %>" required>
+      </div>
+
+      <div class="field">
+        <label><%= t('books.description') %></label>
+        <textarea name="description" rows="4"><%= book.description || '' %></textarea>
+      </div>
+
+      <div class="field">
+        <label><%= t('books.category') %></label>
+        <select name="category_id">
+          <option value=""></option>
+          <% categories.forEach(function(c) { %>
+            <option value="<%= c.id %>" <%= book.category_id == c.id ? 'selected' : '' %>><%= lang === 'ar' ? c.name_ar : c.name_en %></option>
+          <% }); %>
+        </select>
+      </div>
+
+      <div class="field">
+        <label><%= t('books.price') %></label>
+        <input type="number" name="price" step="0.01" min="0" value="<%= book.price || 0 %>">
+        <p class="hint"><%= t('books.free') %>: 0</p>
+      </div>
+
+      <div class="field">
+        <label><%= t('books.cover_image') %></label>
+        <% if (book.cover_image) { %><img src="<%= book.cover_image %>" style="max-width:120px;border-radius:6px;margin-bottom:8px;"><% } %>
+        <input type="file" name="cover_image" accept=".jpg,.jpeg,.png,.webp">
+      </div>
+
+      <div class="field">
+        <label><%= t('books.content_method') %></label>
+        <select name="content_type" data-toggle-fields='{"text":".content-text-field","file":".content-file-field"}'>
+          <option value="text" <%= book.content_type !== 'file' ? 'selected' : '' %>><%= t('books.content_text') %></option>
+          <option value="file" <%= book.content_type === 'file' ? 'selected' : '' %>><%= t('books.content_file') %></option>
+        </select>
+      </div>
+
+      <div class="field content-text-field">
+        <label><%= t('books.content') %></label>
+        <textarea name="content_text" rows="10"><%= book.content_text || '' %></textarea>
+      </div>
+
+      <div class="field content-file-field">
+        <label><%= t('books.content_file_label') %></label>
+        <% if (book.content_file_original_name) { %><p class="hint mt-0"><%= book.content_file_original_name %></p><% } %>
+        <input type="file" name="content_file" accept=".pdf,.epub,.txt,.docx">
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><%= t('books.save') %></button>
+        <a href="/books/mine" class="btn btn-outline"><%= t('common.cancel') %></a>
+      </div>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

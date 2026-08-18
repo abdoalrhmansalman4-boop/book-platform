@@ -1,0 +1,5 @@
+<a href="/articles/<%= article.id %>" class="article-card" style="display:block;">
+  <h3><%= article.title %></h3>
+  <div class="meta"><%= t('books.by_author', { name: article.author_name }) %></div>
+  <p class="excerpt"><%= (article.excerpt || '').slice(0, 140) %><%= (article.excerpt || '').length > 140 ? '…' : '' %></p>
+</a>

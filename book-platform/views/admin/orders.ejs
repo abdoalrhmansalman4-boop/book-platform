@@ -1,0 +1,38 @@
+<%- include('../partials/header') %>
+<div class="container section">
+  <h1><%= t('admin.orders') %></h1>
+
+  <% if (orders.length === 0) { %>
+    <p class="empty-state"><%= t('orders.no_orders') %></p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th><%= t('orders.book') %></th>
+            <th><%= t('orders.buyer') %></th>
+            <th><%= t('orders.author') %></th>
+            <th><%= t('orders.price') %></th>
+            <th><%= t('orders.date') %></th>
+            <th><%= t('orders.payment_status') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% orders.forEach(function(o) { %>
+            <tr>
+              <td><%= o.id %></td>
+              <td><a href="/books/<%= o.book_id %>"><%= o.book_title %></a></td>
+              <td><%= o.buyer_name %></td>
+              <td><%= o.author_name %></td>
+              <td><%= Number(o.price).toFixed(2) %></td>
+              <td><%= o.created_at %></td>
+              <td><span class="badge badge-<%= o.payment_status %>"><%= t('orders.status_' + o.payment_status) %></span></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

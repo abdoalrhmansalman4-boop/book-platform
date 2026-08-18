@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<div class="container section" style="max-width:760px;">
+  <% if (article.cover_image) { %>
+    <img src="<%= article.cover_image %>" style="border-radius:8px;margin-bottom:24px;max-height:340px;width:100%;object-fit:cover;">
+  <% } %>
+
+  <% if (!article.is_published) { %><span class="badge badge-draft"><%= t('books.draft') %></span><% } %>
+  <h1><%= article.title %></h1>
+  <p><a href="/authors/<%= article.author_id %>"><%= t('books.by_author', { name: article.author_name }) %></a></p>
+
+  <% if (canManage) { %>
+    <div style="display:flex;gap:8px;margin:16px 0;">
+      <a href="/articles/<%= article.id %>/edit" class="btn btn-sm btn-outline"><%= t('common.edit') %></a>
+      <form action="/articles/<%= article.id %>/publish" method="POST"><button class="btn btn-sm btn-outline"><%= article.is_published ? t('articles.unpublish') : t('articles.publish') %></button></form>
+      <form action="/articles/<%= article.id %>/delete" method="POST" data-confirm="<%= t('articles.delete_confirm') %>"><button class="btn btn-sm btn-danger"><%= t('common.delete') %></button></form>
+    </div>
+  <% } %>
+
+  <% if (article.content_type === 'file') { %>
+    <p><a href="/articles/<%= article.id %>/file" class="btn btn-primary"><%= t('books.download') %></a></p>
+  <% } else { %>
+    <div class="detail-content"><%= article.content_text %></div>
+  <% } %>
+
+  <div class="author-box">
+    <div>
+      <h3 class="mt-0" style="margin-bottom:4px;"><%= t('author.profile_title') %></h3>
+      <p class="mb-0" style="color:var(--ink-soft);"><%= article.author_bio || t('author.no_bio') %></p>
+      <a href="/authors/<%= article.author_id %>" style="font-size:0.88rem;font-weight:600;"><%= t('common.view') %> &rarr;</a>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

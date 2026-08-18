@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+<div class="container section">
+  <h1><%= t('admin.categories') %></h1>
+
+  <% if (errors && errors.length) { %>
+    <div class="alert alert-error"><% errors.forEach(function(e){ %><div><%= e %></div><% }); %></div>
+  <% } %>
+
+  <div class="form-card" style="margin-bottom:24px;max-width:520px;">
+    <h3 class="mt-0"><%= t('admin.add_category') %></h3>
+    <form action="/admin/categories" method="POST">
+      <div class="field">
+        <label><%= t('admin.category_name_en') %></label>
+        <input type="text" name="name_en" required>
+      </div>
+      <div class="field">
+        <label><%= t('admin.category_name_ar') %></label>
+        <input type="text" name="name_ar" required>
+      </div>
+      <div class="field">
+        <label>Slug</label>
+        <input type="text" name="slug" placeholder="e.g. science-fiction" required>
+      </div>
+      <button type="submit" class="btn btn-primary"><%= t('admin.add_category') %></button>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>EN</th><th>AR</th><th>Slug</th><th></th></tr>
+      </thead>
+      <tbody>
+        <% categories.forEach(function(c) { %>
+          <tr>
+            <td><%= c.name_en %></td>
+            <td><%= c.name_ar %></td>
+            <td><%= c.slug %></td>
+            <td class="actions">
+              <form action="/admin/categories/<%= c.id %>/delete" method="POST"><button class="btn btn-sm btn-danger"><%= t('common.delete') %></button></form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

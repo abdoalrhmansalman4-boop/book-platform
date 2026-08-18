@@ -1,0 +1,37 @@
+<%- include('partials/header') %>
+<div class="container section">
+  <div class="author-box" style="margin-top:0;">
+    <img src="<%= author.avatar || '' %>" class="avatar" onerror="this.style.visibility='hidden'">
+    <div>
+      <h1 class="mt-0" style="margin-bottom:4px;"><%= author.name %></h1>
+      <p class="mb-0" style="color:var(--ink-soft);"><%= author.bio || t('author.no_bio') %></p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-head"><h2><%= t('author.books_by', { name: author.name }) %></h2></div>
+    <% if (books.length === 0) { %>
+      <p class="empty-state"><%= t('books.no_books') %></p>
+    <% } else { %>
+      <div class="grid">
+        <% books.forEach(function(book) { %>
+          <%- include('partials/book-card', { book: Object.assign({}, book, { author_name: author.name }) }) %>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2><%= t('author.articles_by', { name: author.name }) %></h2></div>
+    <% if (articles.length === 0) { %>
+      <p class="empty-state"><%= t('articles.no_articles') %></p>
+    <% } else { %>
+      <div class="grid-articles">
+        <% articles.forEach(function(article) { %>
+          <%- include('partials/article-card', { article: Object.assign({}, article, { author_name: author.name }) }) %>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,38 @@
+<%- include('partials/header') %>
+<div class="container section">
+  <form action="/search" method="GET" class="search-form" style="max-width:520px;margin-bottom:8px;">
+    <input type="search" name="q" value="<%= q %>" placeholder="<%= t('home.search_placeholder') %>">
+    <button type="submit" class="btn btn-primary"><%= t('nav.search') %></button>
+  </form>
+
+  <% if (q) { %>
+    <h1><%= t('search.results_for', { query: q }) %></h1>
+
+    <% if (books.length === 0 && articles.length === 0) { %>
+      <p class="empty-state"><%= t('search.no_results') %></p>
+    <% } %>
+
+    <% if (books.length > 0) { %>
+      <section class="section" style="padding-top:12px;">
+        <div class="section-head"><h2><%= t('search.type_book') %></h2></div>
+        <div class="grid">
+          <% books.forEach(function(book) { %>
+            <%- include('partials/book-card', { book: book }) %>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+
+    <% if (articles.length > 0) { %>
+      <section class="section">
+        <div class="section-head"><h2><%= t('search.type_article') %></h2></div>
+        <div class="grid-articles">
+          <% articles.forEach(function(article) { %>
+            <%- include('partials/article-card', { article: article }) %>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

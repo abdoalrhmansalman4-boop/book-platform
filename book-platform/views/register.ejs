@@ -1,0 +1,36 @@
+<%- include('partials/header') %>
+<div class="container-narrow section">
+  <div class="form-card">
+    <h1><%= t('auth.register_title') %></h1>
+    <% if (errors && errors.length) { %>
+      <div class="alert alert-error"><% errors.forEach(function(e){ %><div><%= e %></div><% }); %></div>
+    <% } %>
+    <form action="/register" method="POST">
+      <div class="field">
+        <label><%= t('auth.name') %></label>
+        <input type="text" name="name" value="<%= form.name || '' %>" required>
+      </div>
+      <div class="field">
+        <label><%= t('auth.email') %></label>
+        <input type="email" name="email" value="<%= form.email || '' %>" required>
+      </div>
+      <div class="field">
+        <label><%= t('auth.password') %></label>
+        <input type="password" name="password" minlength="8" required>
+      </div>
+      <div class="field">
+        <label><%= t('auth.confirm_password') %></label>
+        <input type="password" name="confirm_password" minlength="8" required>
+      </div>
+      <div class="field checkbox-row">
+        <input type="checkbox" id="as_author" name="as_author" value="1">
+        <label for="as_author"><%= t('auth.register_as_author') %></label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-block"><%= t('auth.register_button') %></button>
+      </div>
+    </form>
+    <p class="hint" style="margin-top:16px;"><%= t('auth.have_account') %> <a href="/login"><%= t('nav.login') %></a></p>
+  </div>
+</div>
+<%- include('partials/footer') %>

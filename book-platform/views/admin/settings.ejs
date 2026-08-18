@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+<div class="container-narrow section">
+  <h1><%= t('admin.settings') %></h1>
+
+  <% if (saved) { %><div class="alert alert-success"><%= t('common.success') %></div><% } %>
+
+  <div class="form-card">
+    <form action="/admin/settings" method="POST">
+      <div class="field">
+        <label><%= t('admin.site_name') %></label>
+        <input type="text" name="site_name" value="<%= settings.site_name || '' %>" placeholder="<%= siteName %>">
+      </div>
+      <div class="field">
+        <label><%= t('admin.site_tagline') %></label>
+        <input type="text" name="site_tagline" value="<%= settings.site_tagline || '' %>" placeholder="<%= siteTagline %>">
+      </div>
+      <button type="submit" class="btn btn-primary"><%= t('admin.save_settings') %></button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

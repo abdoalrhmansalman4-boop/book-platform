@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<div class="container section">
+  <div class="flex-between" style="margin-bottom:16px;">
+    <h1 class="mt-0 mb-0"><%= t('admin.books') %></h1>
+    <a href="/admin/books?reported=1" class="chip <%= reportedOnly ? 'active' : '' %>"><%= t('admin.reported_only') %></a>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><%= t('books.title_singular') %></th>
+          <th><%= t('orders.author') %></th>
+          <th><%= t('books.price') %></th>
+          <th><%= t('common.view') %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% books.forEach(function(b) { %>
+          <tr>
+            <td><a href="/books/<%= b.id %>"><%= b.title %></a></td>
+            <td><%= b.author_name %></td>
+            <td><%= b.price > 0 ? Number(b.price).toFixed(2) : t('books.free') %></td>
+            <td><span class="badge <%= b.is_published ? 'badge-published' : 'badge-draft' %>"><%= b.is_published ? t('books.published') : t('books.draft') %></span></td>
+            <td class="actions">
+              <form action="/books/<%= b.id %>/delete" method="POST" data-confirm="<%= t('books.delete_confirm') %>"><button class="btn btn-sm btn-danger"><%= t('common.delete') %></button></form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

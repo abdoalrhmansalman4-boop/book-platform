@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<div class="container section">
+  <h1><%= t('dashboard.admin_title') %></h1>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num"><%= stats.users %></div><div class="label"><%= t('admin.stats_users') %></div></div>
+    <div class="stat-card"><div class="num"><%= stats.authors %></div><div class="label"><%= t('admin.stats_authors') %></div></div>
+    <div class="stat-card"><div class="num"><%= stats.books %></div><div class="label"><%= t('admin.stats_books') %></div></div>
+    <div class="stat-card"><div class="num"><%= stats.articles %></div><div class="label"><%= t('admin.stats_articles') %></div></div>
+    <div class="stat-card"><div class="num"><%= stats.orders %></div><div class="label"><%= t('admin.stats_orders') %></div></div>
+  </div>
+
+  <div class="dash-links">
+    <a class="dash-link" href="/admin/users"><%= t('admin.users') %></a>
+    <a class="dash-link" href="/admin/books"><%= t('admin.books') %></a>
+    <a class="dash-link" href="/admin/articles"><%= t('admin.articles') %></a>
+    <a class="dash-link" href="/admin/categories"><%= t('admin.categories') %></a>
+    <a class="dash-link" href="/admin/orders"><%= t('admin.orders') %></a>
+    <a class="dash-link" href="/admin/settings"><%= t('admin.settings') %></a>
+  </div>
+</div>
+<%- include('../partials/footer') %>

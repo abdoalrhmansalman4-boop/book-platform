@@ -1,0 +1,16 @@
+<a href="/books/<%= book.id %>" class="book-card">
+  <div class="book-cover">
+    <% if (book.cover_image) { %>
+      <img src="<%= book.cover_image %>" alt="<%= book.title %>">
+    <% } else { %>
+      <span><%= book.title %></span>
+    <% } %>
+  </div>
+  <div class="book-card-body">
+    <div class="book-card-title"><%= book.title %></div>
+    <div class="book-card-author"><%= t('books.by_author', { name: book.author_name }) %></div>
+    <div class="book-card-price <%= book.price > 0 ? '' : 'free' %>">
+      <%= book.price > 0 ? Number(book.price).toFixed(2) : t('books.free') %>
+    </div>
+  </div>
+</a>

@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<div class="container section">
+  <div class="flex-between" style="margin-bottom:20px;">
+    <h1 class="mt-0 mb-0"><%= t('books.title_plural') %></h1>
+    <% if (user && (user.role === 'author' || user.role === 'admin')) { %>
+      <a href="/books/new" class="btn btn-gold"><%= t('books.add_book') %></a>
+    <% } %>
+  </div>
+
+  <form action="/books" method="GET" class="search-form" style="max-width:none;margin-bottom:16px;">
+    <input type="search" name="q" value="<%= query.q || '' %>" placeholder="<%= t('home.search_placeholder') %>">
+    <select name="category" style="max-width:200px;">
+      <option value=""><%= t('search.all_categories') %></option>
+      <% categories.forEach(function(c) { %>
+        <option value="<%= c.slug %>" <%= query.category === c.slug ? 'selected' : '' %>><%= lang === 'ar' ? c.name_ar : c.name_en %></option>
+      <% }); %>
+    </select>
+    <button type="submit" class="btn btn-primary"><%= t('search.filter') %></button>
+  </form>
+
+  <% if (books.length === 0) { %>
+    <p class="empty-state"><%= t('books.no_books') %></p>
+  <% } else { %>
+    <div class="grid">
+      <% books.forEach(function(book) { %>
+        <%- include('../partials/book-card', { book: book }) %>
+      <% }); %>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

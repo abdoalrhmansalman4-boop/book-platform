@@ -1,0 +1,41 @@
+<%- include('../partials/header') %>
+<div class="container section">
+  <div class="flex-between" style="margin-bottom:20px;">
+    <h1 class="mt-0 mb-0"><%= t('books.my_books') %></h1>
+    <a href="/books/new" class="btn btn-gold"><%= t('books.add_book') %></a>
+  </div>
+
+  <% if (books.length === 0) { %>
+    <p class="empty-state"><%= t('books.no_books') %></p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><%= t('books.title_singular') %></th>
+            <th><%= t('books.category') %></th>
+            <th><%= t('books.price') %></th>
+            <th><%= t('common.view') %></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% books.forEach(function(book) { %>
+            <tr>
+              <td><a href="/books/<%= book.id %>"><%= book.title %></a></td>
+              <td><%= book.name_en ? (lang === 'ar' ? book.name_ar : book.name_en) : '—' %></td>
+              <td><%= book.price > 0 ? Number(book.price).toFixed(2) : t('books.free') %></td>
+              <td><span class="badge <%= book.is_published ? 'badge-published' : 'badge-draft' %>"><%= book.is_published ? t('books.published') : t('books.draft') %></span></td>
+              <td class="actions">
+                <a href="/books/<%= book.id %>/edit" class="btn btn-sm btn-outline"><%= t('common.edit') %></a>
+                <form action="/books/<%= book.id %>/publish" method="POST"><button class="btn btn-sm btn-outline"><%= book.is_published ? t('books.unpublish') : t('books.publish') %></button></form>
+                <form action="/books/<%= book.id %>/delete" method="POST" data-confirm="<%= t('books.delete_confirm') %>"><button class="btn btn-sm btn-danger"><%= t('common.delete') %></button></form>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

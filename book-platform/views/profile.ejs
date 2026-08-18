@@ -1,0 +1,71 @@
+<%- include('partials/header') %>
+<div class="container section" style="max-width:720px;">
+  <h1><%= t('profile.title') %></h1>
+
+  <% if (saved) { %><div class="alert alert-success"><%= t('profile.saved') %></div><% } %>
+  <% if (errors && errors.length) { %>
+    <div class="alert alert-error"><% errors.forEach(function(e){ %><div><%= e %></div><% }); %></div>
+  <% } %>
+
+  <div class="form-card" style="margin-bottom:24px;">
+    <h3 class="mt-0"><%= t('profile.title') %></h3>
+    <form action="/profile" method="POST" enctype="multipart/form-data">
+      <div class="field">
+        <label><%= t('auth.name') %></label>
+        <input type="text" name="name" value="<%= user.name %>" required>
+      </div>
+      <div class="field">
+        <label><%= t('profile.avatar') %></label>
+        <% if (user.avatar) { %><img src="<%= user.avatar %>" class="avatar" style="margin-bottom:8px;"><% } %>
+        <input type="file" name="avatar" accept=".jpg,.jpeg,.png,.webp">
+      </div>
+      <div class="field">
+        <label><%= t('profile.bio') %></label>
+        <textarea name="bio" rows="4"><%= user.bio || '' %></textarea>
+      </div>
+
+      <% if (user.role === 'author') { %>
+        <h3><%= t('profile.contact_info') %></h3>
+        <p class="hint mt-0"><%= t('profile.contact_hint') %></p>
+        <div class="field">
+          <label><%= t('profile.whatsapp') %></label>
+          <input type="text" name="contact_whatsapp" value="<%= user.contact_whatsapp || '' %>">
+        </div>
+        <div class="field">
+          <label><%= t('profile.phone') %></label>
+          <input type="text" name="contact_phone" value="<%= user.contact_phone || '' %>">
+        </div>
+        <div class="field">
+          <label><%= t('profile.contact_email') %></label>
+          <input type="email" name="contact_email" value="<%= user.contact_email || '' %>">
+        </div>
+        <div class="field">
+          <label><%= t('profile.other') %></label>
+          <input type="text" name="contact_other" value="<%= user.contact_other || '' %>">
+        </div>
+      <% } %>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><%= t('profile.save') %></button>
+      </div>
+    </form>
+  </div>
+
+  <div class="form-card">
+    <h3 class="mt-0"><%= t('profile.change_password') %></h3>
+    <form action="/profile/password" method="POST">
+      <div class="field">
+        <label><%= t('profile.current_password') %></label>
+        <input type="password" name="current_password" required>
+      </div>
+      <div class="field">
+        <label><%= t('profile.new_password') %></label>
+        <input type="password" name="new_password" minlength="8" required>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-outline"><%= t('profile.change_password') %></button>
+      </div>
+    </form>
+  </div>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,63 @@
+<%- include('../partials/header') %>
+<div class="container section">
+  <div class="detail-layout">
+    <div>
+      <div class="detail-cover book-cover" style="aspect-ratio:3/4;">
+        <% if (book.cover_image) { %>
+          <img src="<%= book.cover_image %>" alt="<%= book.title %>">
+        <% } else { %>
+          <span><%= book.title %></span>
+        <% } %>
+      </div>
+
+      <% if (canManage) { %>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
+          <a href="/books/<%= book.id %>/edit" class="btn btn-outline btn-block"><%= t('common.edit') %></a>
+          <form action="/books/<%= book.id %>/publish" method="POST"><button class="btn btn-outline btn-block"><%= book.is_published ? t('books.unpublish') : t('books.publish') %></button></form>
+          <form action="/books/<%= book.id %>/delete" method="POST" data-confirm="<%= t('books.delete_confirm') %>"><button class="btn btn-danger btn-block"><%= t('common.delete') %></button></form>
+        </div>
+      <% } %>
+    </div>
+
+    <div>
+      <div class="detail-meta">
+        <% if (book.name_en) { %><span class="chip"><%= lang === 'ar' ? book.name_ar : book.name_en %></span><% } %>
+        <% if (!book.is_published) { %><span class="badge badge-draft"><%= t('books.draft') %></span><% } %>
+      </div>
+      <h1><%= book.title %></h1>
+      <p><a href="/authors/<%= book.author_id %>"><%= t('books.by_author', { name: book.author_name }) %></a></p>
+
+      <p style="font-size:1.3rem;font-weight:700;color:var(--burgundy);">
+        <%= book.price > 0 ? Number(book.price).toFixed(2) : t('books.free') %>
+      </p>
+
+      <p><%= book.description %></p>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
+        <% if (book.price <= 0 || alreadyPurchased || canManage) { %>
+          <% if (book.content_type === 'file') { %>
+            <a href="/books/<%= book.id %>/file" class="btn btn-primary"><%= t('books.download') %></a>
+          <% } else { %>
+            <a href="#book-reader" class="btn btn-primary"><%= t('books.read_online') %></a>
+          <% } %>
+        <% } else { %>
+          <a href="/books/<%= book.id %>/buy" class="btn btn-gold"><%= t('books.buy_now') %></a>
+        <% } %>
+      </div>
+
+      <% if ((book.price <= 0 || alreadyPurchased || canManage) && book.content_type === 'text' && book.content_text) { %>
+        <div id="book-reader" class="detail-content"><%= book.content_text %></div>
+      <% } %>
+
+      <div class="author-box">
+        <img src="<%= '' %>" class="avatar" style="display:none;">
+        <div>
+          <h3 class="mt-0" style="margin-bottom:4px;"><%= t('author.profile_title') %></h3>
+          <p class="mb-0" style="color:var(--ink-soft);"><%= book.author_bio || t('author.no_bio') %></p>
+          <a href="/authors/<%= book.author_id %>" style="font-size:0.88rem;font-weight:600;"><%= t('common.view') %> &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

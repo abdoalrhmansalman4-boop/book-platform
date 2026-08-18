@@ -1,0 +1,59 @@
+<%- include('partials/header') %>
+
+<section class="hero">
+  <div class="container">
+    <h1><%= t('home.hero_title') %></h1>
+    <p class="lead"><%= t('home.hero_subtitle') %></p>
+    <form action="/search" method="GET" class="search-form">
+      <input type="search" name="q" placeholder="<%= t('home.search_placeholder') %>">
+      <button type="submit" class="btn btn-primary"><%= t('nav.search') %></button>
+    </form>
+    <% if (!user) { %>
+      <p style="margin-top:20px;"><a href="/register" class="btn btn-outline"><%= t('home.become_author') %></a></p>
+    <% } %>
+  </div>
+</section>
+
+<div class="container">
+  <section class="section">
+    <div class="chip-row">
+      <% categories.forEach(function(c) { %>
+        <a class="chip" href="/books?category=<%= c.slug %>"><%= lang === 'ar' ? c.name_ar : c.name_en %></a>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2><%= t('home.featured_books') %></h2>
+      <a href="/books"><%= t('home.view_all') %> &rarr;</a>
+    </div>
+    <% if (featuredBooks.length === 0) { %>
+      <p class="empty-state"><%= t('books.no_books') %></p>
+    <% } else { %>
+      <div class="grid">
+        <% featuredBooks.forEach(function(book) { %>
+          <%- include('partials/book-card', { book: book }) %>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2><%= t('home.latest_articles') %></h2>
+      <a href="/articles"><%= t('home.view_all') %> &rarr;</a>
+    </div>
+    <% if (latestArticles.length === 0) { %>
+      <p class="empty-state"><%= t('articles.no_articles') %></p>
+    <% } else { %>
+      <div class="grid-articles">
+        <% latestArticles.forEach(function(article) { %>
+          <%- include('partials/article-card', { article: article }) %>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

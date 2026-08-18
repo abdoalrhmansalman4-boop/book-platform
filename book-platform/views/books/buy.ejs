@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+<div class="container-narrow section">
+  <h1><%= t('purchase.title', { title: book.title }) %></h1>
+  <p class="hint mt-0"><%= t('purchase.price', { price: Number(book.price).toFixed(2) }) %></p>
+
+  <% if (typeof requestRecorded !== 'undefined' && requestRecorded) { %>
+    <div class="alert alert-success"><%= t('purchase.request_recorded') %></div>
+  <% } %>
+
+  <% if (onlineAvailable) { %>
+    <div class="form-card" style="margin-bottom:20px;">
+      <h3 class="mt-0"><%= t('purchase.online_available') %></h3>
+      <form action="/books/<%= book.id %>/buy/online" method="POST">
+        <button type="submit" class="btn btn-gold btn-block"><%= t('books.buy_now') %></button>
+      </form>
+    </div>
+  <% } %>
+
+  <div class="form-card">
+    <h3 class="mt-0"><%= t('purchase.contact_available') %></h3>
+    <p class="hint mt-0"><%= t('purchase.contact_instructions') %></p>
+
+    <% if (book.contact_whatsapp || book.contact_phone || book.contact_email || book.contact_other) { %>
+      <div class="contact-box" style="margin-bottom:16px;">
+        <% if (book.contact_whatsapp) { %><div class="contact-item"><span><%= t('purchase.whatsapp') %></span><strong><%= book.contact_whatsapp %></strong></div><% } %>
+        <% if (book.contact_phone) { %><div class="contact-item"><span><%= t('purchase.phone') %></span><strong><%= book.contact_phone %></strong></div><% } %>
+        <% if (book.contact_email) { %><div class="contact-item"><span><%= t('purchase.email') %></span><strong><%= book.contact_email %></strong></div><% } %>
+        <% if (book.contact_other) { %><div class="contact-item"><span><%= t('purchase.other') %></span><strong><%= book.contact_other %></strong></div><% } %>
+      </div>
+      <% if (!(typeof requestRecorded !== 'undefined' && requestRecorded)) { %>
+        <form action="/books/<%= book.id %>/buy/contact" method="POST">
+          <button type="submit" class="btn btn-outline btn-block"><%= t('books.contact_to_buy') %></button>
+        </form>
+      <% } %>
+    <% } else { %>
+      <p class="empty-state"><%= t('purchase.no_contact_info') %></p>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

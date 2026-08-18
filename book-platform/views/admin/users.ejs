@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<div class="container section">
+  <h1><%= t('admin.users') %></h1>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><%= t('auth.name') %></th>
+          <th><%= t('auth.email') %></th>
+          <th><%= t('admin.role') %></th>
+          <th><%= t('admin.status') %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach(function(u) { %>
+          <tr>
+            <td><%= u.name %></td>
+            <td><%= u.email %></td>
+            <td>
+              <form action="/admin/users/<%= u.id %>/role" method="POST" style="display:flex;gap:6px;align-items:center;">
+                <span class="badge badge-<%= u.role %>"><%= u.role %></span>
+                <select name="role" onchange="this.form.submit()" style="width:auto;padding:4px 8px;font-size:0.8rem;">
+                  <option value="buyer" <%= u.role === 'buyer' ? 'selected' : '' %>>buyer</option>
+                  <option value="author" <%= u.role === 'author' ? 'selected' : '' %>>author</option>
+                  <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>admin</option>
+                </select>
+              </form>
+            </td>
+            <td><span class="badge badge-<%= u.status %>"><%= u.status %></span></td>
+            <td class="actions">
+              <form action="/admin/users/<%= u.id %>/status" method="POST">
+                <button class="btn btn-sm btn-outline"><%= u.status === 'active' ? t('admin.suspend') : t('admin.activate') %></button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

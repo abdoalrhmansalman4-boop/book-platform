@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' && title ? title + ' · ' + siteName : siteName %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 5.5C3 4.67 3.67 4 4.5 4H11V19H4.5C3.67 19 3 18.33 3 17.5V5.5Z" stroke="#c9a668" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M21 5.5C21 4.67 20.33 4 19.5 4H13V19H19.5C20.33 19 21 18.33 21 17.5V5.5Z" stroke="#c9a668" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>
+        <%= siteName %>
+      </a>
+      <button class="navbar-mobile-toggle" aria-label="Menu">☰</button>
+      <nav class="nav-links">
+        <a href="/books"><%= t('nav.books') %></a>
+        <a href="/articles"><%= t('nav.articles') %></a>
+        <a href="/search"><%= t('nav.search') %></a>
+        <% if (user) { %>
+          <% if (user.role === 'author') { %><a href="/dashboard/author"><%= t('nav.dashboard') %></a><% } %>
+          <% if (user.role === 'admin') { %><a href="/admin"><%= t('nav.admin') %></a><% } %>
+          <a href="/orders"><%= t('nav.orders') %></a>
+          <a href="/profile"><%= t('nav.profile') %></a>
+          <form action="/logout" method="POST" style="display:inline">
+            <button type="submit" class="btn btn-sm btn-outline" style="border-color:#3a4756;color:#d9dde3;background:transparent;"><%= t('nav.logout') %></button>
+          </form>
+        <% } else { %>
+          <a href="/login"><%= t('nav.login') %></a>
+          <a href="/register"><%= t('nav.register') %></a>
+        <% } %>
+      </nav>
+      <div class="navbar-spacer"></div>
+      <div class="lang-toggle">
+        <a href="/lang/en" class="<%= lang === 'en' ? 'active' : '' %>">EN</a>
+        <a href="/lang/ar" class="<%= lang === 'ar' ? 'active' : '' %>">AR</a>
+      </div>
+    </div>
+  </header>
+  <main>

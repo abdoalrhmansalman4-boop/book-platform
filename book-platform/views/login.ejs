@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<div class="container-narrow section">
+  <div class="form-card">
+    <h1><%= t('auth.login_title') %></h1>
+    <% if (errors && errors.length) { %>
+      <div class="alert alert-error"><% errors.forEach(function(e){ %><div><%= e %></div><% }); %></div>
+    <% } %>
+    <form action="/login" method="POST">
+      <div class="field">
+        <label><%= t('auth.email') %></label>
+        <input type="email" name="email" value="<%= form.email || '' %>" required>
+      </div>
+      <div class="field">
+        <label><%= t('auth.password') %></label>
+        <input type="password" name="password" required>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-block"><%= t('auth.login_button') %></button>
+      </div>
+    </form>
+    <p class="hint mt-0" style="margin-top:16px;"><%= t('auth.no_account') %> <a href="/register"><%= t('nav.register') %></a></p>
+  </div>
+</div>
+<%- include('partials/footer') %>

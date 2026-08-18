@@ -1,0 +1,19 @@
+<%- include('../partials/header') %>
+<div class="container section">
+  <h1><%= t('dashboard.welcome', { name: user.name }) %></h1>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num"><%= stats.bookCount %></div><div class="label"><%= t('books.title_plural') %></div></div>
+    <div class="stat-card"><div class="num"><%= stats.articleCount %></div><div class="label"><%= t('articles.title_plural') %></div></div>
+    <div class="stat-card"><div class="num"><%= stats.orderCount %></div><div class="label"><%= t('orders.title') %></div></div>
+    <div class="stat-card"><div class="num"><%= stats.pendingOrders %></div><div class="label"><%= t('orders.status_pending') %></div></div>
+  </div>
+
+  <div class="dash-links">
+    <a class="dash-link" href="/books/mine"><%= t('books.my_books') %><small><%= t('books.add_book') %>, <%= t('common.edit') %>, <%= t('common.delete') %></small></a>
+    <a class="dash-link" href="/articles/mine"><%= t('articles.my_articles') %><small><%= t('articles.add_article') %>, <%= t('common.edit') %>, <%= t('common.delete') %></small></a>
+    <a class="dash-link" href="/dashboard/author/orders"><%= t('orders.sales') %></a>
+    <a class="dash-link" href="/profile"><%= t('profile.settings') %></a>
+  </div>
+</div>
+<%- include('../partials/footer') %>

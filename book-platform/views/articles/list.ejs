@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<div class="container section">
+  <div class="flex-between" style="margin-bottom:20px;">
+    <h1 class="mt-0 mb-0"><%= t('articles.title_plural') %></h1>
+    <% if (user && (user.role === 'author' || user.role === 'admin')) { %>
+      <a href="/articles/new" class="btn btn-gold"><%= t('articles.add_article') %></a>
+    <% } %>
+  </div>
+
+  <form action="/articles" method="GET" class="search-form" style="max-width:none;margin-bottom:16px;">
+    <input type="search" name="q" value="<%= query.q || '' %>" placeholder="<%= t('home.search_placeholder') %>">
+    <select name="category" style="max-width:200px;">
+      <option value=""><%= t('search.all_categories') %></option>
+      <% categories.forEach(function(c) { %>
+        <option value="<%= c.slug %>" <%= query.category === c.slug ? 'selected' : '' %>><%= lang === 'ar' ? c.name_ar : c.name_en %></option>
+      <% }); %>
+    </select>
+    <button type="submit" class="btn btn-primary"><%= t('search.filter') %></button>
+  </form>
+
+  <% if (articles.length === 0) { %>
+    <p class="empty-state"><%= t('articles.no_articles') %></p>
+  <% } else { %>
+    <div class="grid-articles">
+      <% articles.forEach(function(article) { %>
+        <%- include('../partials/article-card', { article: article }) %>
+      <% }); %>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>
