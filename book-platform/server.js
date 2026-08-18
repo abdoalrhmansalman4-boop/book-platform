@@ -4,6 +4,22 @@ const session = require('express-session');
 const cookieParser = require('cookie-parser');
 const path = require('path');
 const db = require('./db/database');
+// ينشئ حساب الأدمن تلقائياً لو مش موجود (بديل عن Shell غير المتاح في الخطة المجانية)
+(function seedAdmin() {
+  const bcrypt = require('bcryptjs');
+  const email = (process.env.ADMIN_EMAIL || '').toLowerCase().trim();
+  const password = process.env.ADMIN_PASSWORD || '';
+  if (!email || !password) return;
+  const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+  if (existing) {
+    db.prepare(`UPDATE users SET role = 'admin', status = 'active' WHERE id = ?`).run(existing.id);
+  } else {
+    const hash = bcrypt.hashSync(password, 10);
+    db.prepare(`INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')`).run(
+      process.env.ADMIN_NAME || 'Site Admin', email, hash
+    );
+  }
+})();
 const { attachUser } = require('./middleware/auth');
 const { i18nMiddleware } = require('./middleware/i18n');
 
