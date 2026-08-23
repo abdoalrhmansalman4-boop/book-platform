@@ -1,62 +1,38 @@
 const path = require('path');
-const crypto = require('crypto');
 const multer = require('multer');
-
-const COVER_DIR = path.join(__dirname, '..', 'public', 'uploads', 'covers');
-const AVATAR_DIR = path.join(__dirname, '..', 'public', 'uploads', 'avatars');
-const PRIVATE_DIR = path.join(__dirname, '..', 'storage', 'private');
 
 const IMAGE_TYPES = ['.jpg', '.jpeg', '.png', '.webp'];
 const DOCUMENT_TYPES = ['.pdf', '.epub', '.txt', '.docx'];
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
-const MAX_DOCUMENT_SIZE = 50 * 1024 * 1024; // 50MB
+const MAX_IMAGE_SIZE = 4 * 1024 * 1024; // 4MB — keeps the free Turso storage quota healthy
+const MAX_DOCUMENT_SIZE = 20 * 1024 * 1024; // 20MB
 
-function safeName(originalName) {
+const IMAGE_MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
+const DOCUMENT_MIME = {
+  '.pdf': 'application/pdf',
+  '.epub': 'application/epub+zip',
+  '.txt': 'text/plain',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
+
+function mimeFor(originalName) {
   const ext = path.extname(originalName).toLowerCase();
-  const random = crypto.randomBytes(12).toString('hex');
-  return `${Date.now()}-${random}${ext}`;
+  return IMAGE_MIME[ext] || DOCUMENT_MIME[ext] || 'application/octet-stream';
 }
 
-function makeStorage(destDir) {
-  return multer.diskStorage({
-    destination: (req, file, cb) => cb(null, destDir),
-    filename: (req, file, cb) => cb(null, safeName(file.originalname)),
-  });
-}
+// Files are kept in memory only long enough to be written into the database
+// as a BLOB — nothing touches local disk, so nothing is lost on redeploy.
+const memoryStorage = multer.memoryStorage();
 
-function imageFilter(req, file, cb) {
+function avatarFilter(req, file, cb) {
   const ext = path.extname(file.originalname).toLowerCase();
-  if (!IMAGE_TYPES.includes(ext)) {
-    return cb(new Error('INVALID_IMAGE_TYPE'));
-  }
-  cb(null, true);
-}
-
-function documentFilter(req, file, cb) {
-  const ext = path.extname(file.originalname).toLowerCase();
-  if (!DOCUMENT_TYPES.includes(ext)) {
-    return cb(new Error('INVALID_DOCUMENT_TYPE'));
-  }
-  cb(null, true);
+  return IMAGE_TYPES.includes(ext) ? cb(null, true) : cb(new Error('INVALID_IMAGE_TYPE'));
 }
 
 const uploadAvatar = multer({
-  storage: makeStorage(AVATAR_DIR),
-  fileFilter: imageFilter,
+  storage: memoryStorage,
+  fileFilter: avatarFilter,
   limits: { fileSize: MAX_IMAGE_SIZE },
-});
-
-// A single multer instance that routes by fieldname: 'cover_image' goes to the
-// public covers folder (image types only), 'content_file' goes to private
-// storage (document types only). Multer can only parse a multipart body once
-// per request, so book/article forms must use one combined uploader instead
-// of chaining two separate multer middlewares.
-const bookOrArticleStorage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, file.fieldname === 'cover_image' ? COVER_DIR : PRIVATE_DIR);
-  },
-  filename: (req, file, cb) => cb(null, safeName(file.originalname)),
 });
 
 function bookOrArticleFilter(req, file, cb) {
@@ -71,7 +47,7 @@ function bookOrArticleFilter(req, file, cb) {
 }
 
 const uploadContentForm = multer({
-  storage: bookOrArticleStorage,
+  storage: memoryStorage,
   fileFilter: bookOrArticleFilter,
   limits: { fileSize: MAX_DOCUMENT_SIZE },
 }).fields([
@@ -79,10 +55,4 @@ const uploadContentForm = multer({
   { name: 'content_file', maxCount: 1 },
 ]);
 
-module.exports = {
-  uploadAvatar,
-  uploadContentForm,
-  PRIVATE_DIR,
-  COVER_DIR,
-  AVATAR_DIR,
-};
+module.exports = { uploadAvatar, uploadContentForm, mimeFor };

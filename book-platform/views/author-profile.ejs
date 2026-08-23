@@ -1,7 +1,7 @@
 <%- include('partials/header') %>
 <div class="container section">
   <div class="author-box" style="margin-top:0;">
-    <img src="<%= author.avatar || '' %>" class="avatar" onerror="this.style.visibility='hidden'">
+    <% if (author.avatar_mimetype) { %><img src="/users/<%= author.id %>/avatar" class="avatar"><% } %>
     <div>
       <h1 class="mt-0" style="margin-bottom:4px;"><%= author.name %></h1>
       <p class="mb-0" style="color:var(--ink-soft);"><%= author.bio || t('author.no_bio') %></p>

@@ -1,7 +1,7 @@
 <a href="/books/<%= book.id %>" class="book-card">
   <div class="book-cover">
-    <% if (book.cover_image) { %>
-      <img src="<%= book.cover_image %>" alt="<%= book.title %>">
+    <% if (book.cover_mimetype) { %>
+      <img src="/books/<%= book.id %>/cover" alt="<%= book.title %>">
     <% } else { %>
       <span><%= book.title %></span>
     <% } %>

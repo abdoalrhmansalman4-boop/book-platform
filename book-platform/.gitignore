@@ -1,9 +1,2 @@
 node_modules/
 .env
-db/*.sqlite
-storage/private/*
-!storage/private/.gitkeep
-public/uploads/covers/*
-public/uploads/avatars/*
-!public/uploads/covers/.gitkeep
-!public/uploads/avatars/.gitkeep

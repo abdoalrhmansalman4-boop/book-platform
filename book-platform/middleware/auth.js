@@ -1,21 +1,24 @@
 const db = require('../db/database');
 
 // Loads the logged-in user (if any) onto req.user / res.locals.user on every request.
-function attachUser(req, res, next) {
-  if (req.session && req.session.userId) {
-    const user = db
-      .prepare(
-        'SELECT id, name, email, role, bio, avatar, contact_whatsapp, contact_phone, contact_email, contact_other, status FROM users WHERE id = ?'
-      )
-      .get(req.session.userId);
-    if (user && user.status === 'active') {
-      req.user = user;
-    } else {
-      req.session.destroy(() => {});
+async function attachUser(req, res, next) {
+  try {
+    if (req.session && req.session.userId) {
+      const user = await db.get(
+        'SELECT id, name, email, role, bio, avatar_mimetype, contact_whatsapp, contact_phone, contact_email, contact_other, status FROM users WHERE id = ?',
+        [req.session.userId]
+      );
+      if (user && user.status === 'active') {
+        req.user = user;
+      } else {
+        req.session.destroy(() => {});
+      }
     }
+    res.locals.user = req.user || null;
+    next();
+  } catch (err) {
+    next(err);
   }
-  res.locals.user = req.user || null;
-  next();
 }
 
 function requireAuth(req, res, next) {

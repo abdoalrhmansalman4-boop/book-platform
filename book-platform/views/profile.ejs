@@ -16,7 +16,7 @@
       </div>
       <div class="field">
         <label><%= t('profile.avatar') %></label>
-        <% if (user.avatar) { %><img src="<%= user.avatar %>" class="avatar" style="margin-bottom:8px;"><% } %>
+        <% if (user.avatar_mimetype) { %><img src="/users/<%= user.id %>/avatar" class="avatar" style="margin-bottom:8px;"><% } %>
         <input type="file" name="avatar" accept=".jpg,.jpeg,.png,.webp">
       </div>
       <div class="field">

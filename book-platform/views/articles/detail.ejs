@@ -1,7 +1,7 @@
 <%- include('../partials/header') %>
 <div class="container section" style="max-width:760px;">
-  <% if (article.cover_image) { %>
-    <img src="<%= article.cover_image %>" style="border-radius:8px;margin-bottom:24px;max-height:340px;width:100%;object-fit:cover;">
+  <% if (article.cover_mimetype) { %>
+    <img src="/articles/<%= article.id %>/cover" style="border-radius:8px;margin-bottom:24px;max-height:340px;width:100%;object-fit:cover;">
   <% } %>
 
   <% if (!article.is_published) { %><span class="badge badge-draft"><%= t('books.draft') %></span><% } %>

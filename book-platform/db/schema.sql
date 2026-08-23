@@ -4,15 +4,16 @@ CREATE TABLE IF NOT EXISTS users (
   name TEXT NOT NULL,
   email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK(role IN ('admin', 'author', 'buyer')) DEFAULT 'buyer',
+  role TEXT NOT NULL DEFAULT 'buyer',
   bio TEXT DEFAULT '',
-  avatar TEXT DEFAULT '',
+  avatar_data BLOB,
+  avatar_mimetype TEXT DEFAULT '',
   contact_whatsapp TEXT DEFAULT '',
   contact_phone TEXT DEFAULT '',
   contact_email TEXT DEFAULT '',
   contact_other TEXT DEFAULT '',
   language_pref TEXT DEFAULT '',
-  status TEXT NOT NULL CHECK(status IN ('active', 'suspended')) DEFAULT 'active',
+  status TEXT NOT NULL DEFAULT 'active',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -23,6 +24,10 @@ CREATE TABLE IF NOT EXISTS categories (
   name_ar TEXT NOT NULL
 );
 
+-- Cover images and content files are stored as BLOBs directly in the database
+-- (rather than on local disk) so that nothing the app needs lives on the
+-- host's ephemeral filesystem. Everything the app needs to survive a
+-- redeploy lives in this one Turso database.
 CREATE TABLE IF NOT EXISTS books (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   author_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -30,10 +35,12 @@ CREATE TABLE IF NOT EXISTS books (
   title TEXT NOT NULL,
   description TEXT DEFAULT '',
   price REAL NOT NULL DEFAULT 0,
-  cover_image TEXT DEFAULT '',
-  content_type TEXT NOT NULL CHECK(content_type IN ('text', 'file')) DEFAULT 'text',
+  cover_data BLOB,
+  cover_mimetype TEXT DEFAULT '',
+  content_type TEXT NOT NULL DEFAULT 'text',
   content_text TEXT DEFAULT '',
-  content_file TEXT DEFAULT '',
+  content_file_data BLOB,
+  content_file_mimetype TEXT DEFAULT '',
   content_file_original_name TEXT DEFAULT '',
   is_published INTEGER NOT NULL DEFAULT 0,
   reported INTEGER NOT NULL DEFAULT 0,
@@ -47,10 +54,12 @@ CREATE TABLE IF NOT EXISTS articles (
   category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
   title TEXT NOT NULL,
   excerpt TEXT DEFAULT '',
-  cover_image TEXT DEFAULT '',
-  content_type TEXT NOT NULL CHECK(content_type IN ('text', 'file')) DEFAULT 'text',
+  cover_data BLOB,
+  cover_mimetype TEXT DEFAULT '',
+  content_type TEXT NOT NULL DEFAULT 'text',
   content_text TEXT DEFAULT '',
-  content_file TEXT DEFAULT '',
+  content_file_data BLOB,
+  content_file_mimetype TEXT DEFAULT '',
   content_file_original_name TEXT DEFAULT '',
   is_published INTEGER NOT NULL DEFAULT 0,
   reported INTEGER NOT NULL DEFAULT 0,
@@ -64,9 +73,9 @@ CREATE TABLE IF NOT EXISTS orders (
   book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
   author_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   price REAL NOT NULL,
-  purchase_method TEXT NOT NULL CHECK(purchase_method IN ('contact', 'online')) DEFAULT 'contact',
-  payment_status TEXT NOT NULL CHECK(payment_status IN ('pending', 'paid', 'cancelled', 'failed')) DEFAULT 'pending',
-  order_status TEXT NOT NULL CHECK(order_status IN ('pending', 'confirmed', 'cancelled')) DEFAULT 'pending',
+  purchase_method TEXT NOT NULL DEFAULT 'contact',
+  payment_status TEXT NOT NULL DEFAULT 'pending',
+  order_status TEXT NOT NULL DEFAULT 'pending',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -78,7 +87,7 @@ CREATE TABLE IF NOT EXISTS payments (
   provider TEXT DEFAULT '',
   provider_reference TEXT DEFAULT '',
   amount REAL NOT NULL,
-  status TEXT NOT NULL CHECK(status IN ('pending', 'succeeded', 'failed')) DEFAULT 'pending',
+  status TEXT NOT NULL DEFAULT 'pending',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

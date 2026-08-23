@@ -36,7 +36,7 @@
 
       <div class="field">
         <label><%= t('books.cover_image') %></label>
-        <% if (book.cover_image) { %><img src="<%= book.cover_image %>" style="max-width:120px;border-radius:6px;margin-bottom:8px;"><% } %>
+        <% if (book.cover_mimetype) { %><img src="/books/<%= book.id %>/cover" style="max-width:120px;border-radius:6px;margin-bottom:8px;"><% } %>
         <input type="file" name="cover_image" accept=".jpg,.jpeg,.png,.webp">
       </div>
 

@@ -3,23 +3,8 @@ const express = require('express');
 const session = require('express-session');
 const cookieParser = require('cookie-parser');
 const path = require('path');
+const bcrypt = require('bcryptjs');
 const db = require('./db/database');
-// ينشئ حساب الأدمن تلقائياً لو مش موجود (بديل عن Shell غير المتاح في الخطة المجانية)
-(function seedAdmin() {
-  const bcrypt = require('bcryptjs');
-  const email = (process.env.ADMIN_EMAIL || '').toLowerCase().trim();
-  const password = process.env.ADMIN_PASSWORD || '';
-  if (!email || !password) return;
-  const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
-  if (existing) {
-    db.prepare(`UPDATE users SET role = 'admin', status = 'active' WHERE id = ?`).run(existing.id);
-  } else {
-    const hash = bcrypt.hashSync(password, 10);
-    db.prepare(`INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')`).run(
-      process.env.ADMIN_NAME || 'Site Admin', email, hash
-    );
-  }
-})();
 const { attachUser } = require('./middleware/auth');
 const { i18nMiddleware } = require('./middleware/i18n');
 
@@ -45,12 +30,16 @@ app.use(attachUser);
 app.use(i18nMiddleware);
 
 // Site-wide settings (name/tagline) available to every view.
-app.use((req, res, next) => {
-  const rows = db.prepare('SELECT * FROM settings').all();
-  const settings = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-  res.locals.siteName = settings.site_name || res.locals.t('site.name');
-  res.locals.siteTagline = settings.site_tagline || res.locals.t('site.tagline');
-  next();
+app.use(async (req, res, next) => {
+  try {
+    const rows = await db.all('SELECT * FROM settings');
+    const settings = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    res.locals.siteName = settings.site_name || res.locals.t('site.name');
+    res.locals.siteTagline = settings.site_tagline || res.locals.t('site.tagline');
+    next();
+  } catch (err) {
+    next(err);
+  }
 });
 
 app.use(require('./routes/pages'));
@@ -71,7 +60,6 @@ app.use((req, res) => {
 
 app.use((err, req, res, next) => {
   console.error(err);
-  // res.locals.t may be unset if the error happened before i18nMiddleware ran.
   const t = res.locals.t || ((key) => key);
   const message =
     err.message === 'INVALID_IMAGE_TYPE' || err.message === 'INVALID_DOCUMENT_TYPE'
@@ -87,7 +75,38 @@ app.use((err, req, res, next) => {
   res.status(500).render('error', { title: t('errors.server_title'), message });
 });
 
+// Creates the admin account (or promotes/repairs it) on every boot, reading
+// credentials from ADMIN_EMAIL / ADMIN_PASSWORD. Safe to run on every start —
+// there's no separate seed script to remember to run on a free-tier host
+// with no shell access.
+async function seedAdmin() {
+  const email = (process.env.ADMIN_EMAIL || '').toLowerCase().trim();
+  const password = process.env.ADMIN_PASSWORD || '';
+  if (!email || !password) return;
+  const hash = bcrypt.hashSync(password, 10);
+  const existing = await db.get('SELECT id FROM users WHERE email = ?', [email]);
+  if (existing) {
+    await db.run(`UPDATE users SET role = 'admin', status = 'active', password_hash = ? WHERE id = ?`, [hash, existing.id]);
+  } else {
+    await db.run(`INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')`, [
+      process.env.ADMIN_NAME || 'Site Admin',
+      email,
+      hash,
+    ]);
+  }
+}
+
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Book platform running on http://localhost:${PORT}`);
-});
+
+(async function start() {
+  try {
+    await db.initSchema();
+    await seedAdmin();
+    app.listen(PORT, () => {
+      console.log(`Book platform running on http://localhost:${PORT}`);
+    });
+  } catch (err) {
+    console.error('Failed to start server:', err);
+    process.exit(1);
+  }
+})();
